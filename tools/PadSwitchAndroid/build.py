@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Cross-compile arm64e macOS 27.3 一键切换安卓.app (PadSwitchAndroid) on Linux/WSL2."""
+import os
 import shutil
 import struct
 import subprocess
@@ -15,7 +16,7 @@ LD64_STUB = '/home/hai/droidvm-build/macos/.build-env/llvm/LLVM-21.1.8-Linux-X64
 NM = '/opt/unixnu-linux/CommandLineTools/usr/bin/nm'
 STRIP = '/opt/unixnu-linux/CommandLineTools/usr/bin/strip'
 
-sys.path.insert(0, '/mnt/c/Users/hai/.gemini/antigravity/brain/7c87ed34-82e1-443b-9ad2-566c11bd8b43/scratch')
+sys.path.insert(0, os.environ.get('UNIXNU_TOOLS_HELPERS', str(ROOT)))
 import tbd_to_stub_dylibs
 import build_bluetool_macos27 as bt_build
 
