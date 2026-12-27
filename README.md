@@ -75,7 +75,9 @@
 ### 磁吸键盘与触控板（可选）
 
 在 OPD2513 上使用原装触点键盘时，保留 `offline-hid-input=1` 并加上 `pogo-kbd=4`。省略后者即可禁用。屏幕亮度键还需启用 `backlight=1`。
-支持打字、单指移动与按下、双指横向和纵向滚动。三指或四指滑动映射为 Control + 方向键，依赖 macOS 的调度中心快捷键设置。详见[驱动与测试说明](package/pogo/README.md)。
+支持打字、单指移动、双指滚动和双指按压右键。三指或四指滑动在默认模式下使用 Control + 方向键；配套用户端监听器连接后支持连续手势。
+
+使用 `platform-sleep=1 buttons=1 backlight=1 pogo-w=1` 启用键盘唤醒与合盖联动。`pogo-lid=0` 可关闭合盖联动。plus37 增加连续休眠唤醒修复，仍需实机验收。详见[驱动与测试说明](package/pogo/README.md)。
 
 ### 仓库目录结构
 
@@ -190,7 +192,9 @@ See [porting.toml](porting.toml) for structured hardware inputs, findings, and C
 ### Optional pogo keyboard and trackpad
 
 On OPD2513, keep `offline-hid-input=1` and add `pogo-kbd=4` to enable the magnetic keyboard cover. Omit the latter to disable it. Screen brightness keys also require the backlight driver (`backlight=1`).
-The cover supports typing, pointer motion, clicks and two-axis scrolling with two fingers. Three- and four-finger swipes send Control + arrow shortcuts and depend on the macOS Mission Control settings. See [driver notes and tests](package/pogo/README.md).
+The cover supports typing, pointer motion, two-axis scrolling and two-finger secondary clicks. Three- and four-finger swipes use Control + arrow shortcuts in the default mode; a companion user-space listener enables continuous gestures.
+
+Enable `platform-sleep=1 buttons=1 backlight=1 pogo-w=1` for keyboard wake and cover sleep. Set `pogo-lid=0` to disable automatic cover sleep. The plus37 repeated sleep/wake fixes still need hardware acceptance testing. See [driver notes and tests](package/pogo/README.md).
 
 ### Repository Structure
 

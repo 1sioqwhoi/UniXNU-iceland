@@ -8,9 +8,19 @@ namespace {
 uint64_t nowMs() { return 100; }
 uint8_t media, kbd[8], mouse[6];
 int steps;
-bool rejectKeys;
+bool rejectKeys, blocked, suppress, dark, swipeReady;
+bool blockPogoInput() { return blocked; }
+bool suppressWakeReport(unsigned, const uint8_t *, unsigned) { return suppress; }
+std::vector<uint32_t> swipes;
 std::vector<int> strokes;
 } // namespace
+
+extern "C" bool iceland_sleep_is_dark_charge() { return dark; }
+extern "C" void iceland_sleep_exit_dark_charge(const char *) { dark = false; }
+extern "C" bool iceland_swipe_ready() { return swipeReady; }
+extern "C" void iceland_swipe_send(uint32_t value) { swipes.push_back(value); }
+extern "C" bool iceland_mtp_active() { return false; }
+extern "C" void iceland_mtp_feed(uint16_t, const uint16_t *, const uint16_t *) { assert(false); }
 
 extern "C" int iceland_pogo_report(const uint8_t *p) {
     if (rejectKeys) return -1;
@@ -44,7 +54,16 @@ int main() {
     pointer.feed(two, 12);
     two[3] = two[8] = 84;
     pointer.feed(two, 12);
+    assert(mouse[4] == 0);
+    two[3] = two[8] = 48;
+    pointer.feed(two, 12);
     assert(mouse[4] == 1 && mouse[2] == 0);
+    two[11] = 1;
+    pointer.feed(two, 12);
+    assert(mouse[1] == 2);
+    two[11] = 0;
+    pointer.feed(two, 12);
+    assert(mouse[1] == 0);
 
     two[5] = 3;
     two[1] = 0;
@@ -89,7 +108,7 @@ int main() {
     contacts(2, 572, 500);
     assert(mouse[5] == 2 && mouse[4] == 0);
     contacts(2, 572, 572);
-    assert(mouse[4] == 254 && mouse[5] == 0);
+    assert(mouse[4] == 255 && mouse[5] == 0);
     contacts(0, 0, 0);
     for (int nf : {3, 4})
         for (int key : {0x4f, 0x50, 0x51, 0x52}) {
@@ -110,6 +129,17 @@ int main() {
             contacts(0, 0, 0);
             assert(strokes.size() == 2 && strokes[0] == 256 + key && strokes[1] == 0 && !g.held);
         }
+    swipeReady = true;
+    strokes.clear();
+    contacts(3, 900, 600);
+    contacts(3, 900, 340);
+    contacts(3, 900, 600);
+    contacts(0, 0, 0);
+    assert(strokes.empty() && swipes.size() == 3);
+    assert((swipes[0] >> 20) == PogoSwipe::Begin && (swipes[0] & 0xffff) == 260);
+    assert((swipes[1] >> 20) == PogoSwipe::Change && (swipes[1] & 0xffff) == 0);
+    assert((swipes[2] >> 20) == PogoSwipe::End);
+    swipeReady = false;
     g.held = true;
     strokes.clear();
     contacts(3, 900, 600);
@@ -180,6 +210,22 @@ int main() {
     assert(!p.held);
     puts("PASS light ack, dual usages, short packet, CRC, volume, mute, playback, brightness, trackpad "
          "toggle, search, screenshot and release");
+
+    // A wake gesture, a closed cover and dark-charge exit must not type.
+    suppress = true;
+    inject(4, 0, 8, false, 1);
+    suppress = false;
+    blocked = true;
+    inject(4, 0, 8, false, 1);
+    blocked = false;
+    dark = true;
+    inject(4, 0, 8, false, 1);
+    assert(!dark && !p.held && !kbd[0]);
+    inject(4, 0, 8, false, 1);
+    assert(kbd[0] == 8);
+    inject(8, 0, 8, false, 1);
+    assert(kbd[0] == 4);
+    inject(0, 0, 8, false, 1);
 
     // Physical Shift+A blocks shortcuts until the key-up report.
     inject(2, 4, 8, false, 1);
