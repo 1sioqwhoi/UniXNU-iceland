@@ -125,6 +125,7 @@ inputs = ["9800000.qcom,mdss_mdp (DPU 13.0), dual-DSI panel XN251_P_D_A0024_vid 
 configuration = ["NativeLegacyDisplay (26C5035r PAC vtable bound via legacy-display-26C5035r.json) + IcelandLegacyDisplayProbe.cpp + IcelandDpuDirect.cpp (dpu-direct=1 zero-copy direct scanout + vsync-lock) + IcelandBacklight.cpp (AppleARMBacklight dual KTZ8869) + dyld 8-bit BGRA text_fixups."]
 procedure = ["Real-device full-6subsys-v15 unattended boot on OPD2513 (NativeLegacyDisplay + WindowServer 3392x2400) followed by DPU 13.0 direct scanout and dual KTZ8869 backlight integration."]
 findings = [
+  "2026-12-27: Merged PR #10 display build compatibility updates in package/IcelandLegacyDisplayProbe.cpp and package/build-iceland-legacy-display.py.",
   "2026-12-02: Real-silicon verified on OPD2513 (full-6subsys-v15): 3392x2400 NativeLegacyDisplay + NativeGOPPresenter + WindowServer 8-bit BGRA presentation active with zero faults.",
   "2026-12-06: Implemented SM8850P DPU 13.0 zero-copy direct scanout (package/IcelandDpuDirect.cpp, dpu-direct=1) with Display SMMU context bank mapping and vsync-lock support, plus dual KTZ8869 I2C backlight control (package/power/IcelandBacklight.cpp).",
 ]
