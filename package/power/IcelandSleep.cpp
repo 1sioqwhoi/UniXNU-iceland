@@ -56,10 +56,12 @@ bool iceland_buttons_irq_ready(void) __attribute__((weak_import));
 void iceland_buttons_get_stats(uint32_t *irqs, uint32_t *foreign, uint32_t *spurious) __attribute__((weak_import));
 void iceland_backlight_sleep(bool dark) __attribute__((weak_import));
 void iceland_backlight_clamshell_dark(bool dark) __attribute__((weak_import));
+void iceland_dpu_sleep(bool asleep) __attribute__((weak_import));
 void iceland_audio_sleep(void) __attribute__((weak_import));
 void iceland_touch_sleep(bool asleep) __attribute__((weak_import));
 void iceland_wifi_net_sleep(bool asleep) __attribute__((weak_import));
 void iceland_supervooc_sleep(bool entering) __attribute__((weak_import));
+void iceland_gpu_sleep(bool entering) __attribute__((weak_import));
 void iceland_cpufreq_sleep(bool entering) __attribute__((weak_import));
 bool iceland_supervooc_want_standby_charge(void) __attribute__((weak_import));
 void iceland_battmgr_prepare_sleep_fastcharge(void) __attribute__((weak_import));
@@ -218,6 +220,8 @@ IOReturn sleepWakeInterest(void *, void *, natural_t message, IOService *, void 
                           pwrArmed ? "yes" : "NO", gTlmmPass ? 1u : 0u);
         // Set gSystemAsleep=1 before clearing dark-charge clamshell flag so panel stays dark with zero flash.
         if (iceland_backlight_sleep) iceland_backlight_sleep(true);
+        if (iceland_dpu_sleep) iceland_dpu_sleep(true);
+        if (iceland_gpu_sleep) iceland_gpu_sleep(true);
         __atomic_store_n(&gDarkChargeStandby, 0u, __ATOMIC_RELEASE);
         gDarkChargeIdleSinceMs = 0;
         if (iceland_backlight_clamshell_dark) iceland_backlight_clamshell_dark(false);
@@ -238,7 +242,9 @@ IOReturn sleepWakeInterest(void *, void *, natural_t message, IOService *, void 
         __atomic_store_n(&gDarkChargeStandby, 0u, __ATOMIC_RELEASE);
         gDarkChargeIdleSinceMs = 0;
         if (iceland_backlight_clamshell_dark) iceland_backlight_clamshell_dark(false);
+        if (iceland_dpu_sleep) iceland_dpu_sleep(false);
         if (iceland_cpufreq_sleep) iceland_cpufreq_sleep(false);
+        if (iceland_gpu_sleep) iceland_gpu_sleep(false);
         uint32_t btnIrqs = 0, btnForeign = 0, btnSpurious = 0;
         if (iceland_buttons_get_stats) iceland_buttons_get_stats(&btnIrqs, &btnForeign, &btnSpurious);
         if (&armcpu_sleep_stats) {
