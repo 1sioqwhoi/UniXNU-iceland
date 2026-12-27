@@ -48,6 +48,18 @@
   - `tools/PadFpsHud/`：实时帧率浮窗工具。
   - `tools/PadSwitchAndroid/`：在 macOS 内一键切回 Android（Slot B）。
 
+- **原装触点键盘与触控板（PR #2 / PR #10）**：合入 @takasugl 提交的 `package/pogo/` 驱动，支持 opt-in 原装触点键盘/触控板（`pogo-kbd=4`）以及合盖休眠、开盖唤醒、背光恢复和中断修复（`pogo-w=1`）。
+
+### 致谢（Acknowledgements）
+
+感谢以下开源项目、组织与开发者对本项目提供的代码参考、上游基础与贡献：
+
+- **UniXNU 组织及核心仓库**（`UniXNU`、`NativeMetal`、`ArmCpu`、`UniXNU-sheng`、`uefi-iceland`）：@rponeawa、@bluseliu50、@Jelly10086、@zus12873、@xVanTuring、@breezeczz、@Allenwdk、@xwsjjctz、@smeng9、@witheredAd、@superman32432432、@YF-97
+- **`PiPiGaui/UniXNU-baldur`**：@PiPiGaui（参考 `iceland-vm16k.patch` 的 VM16K 实现）
+- **`lenzhang/UniXNU-xiaomipad8pro`（`UniXNU-piano`）**：@lenzhang（参考 DP 与摄像头实现）
+- **原装触点键盘 / 触控板及合盖休眠唤醒（PR #2 / PR #10）**：@takasugl（`package/pogo/`）
+- **其他参考与上游项目**：`UniXNU-sm8850-common`、`UniXNU-caihong`、`UniXNU-xiaomi17u`、`MinimalAppleACM` 贡献者、`Project-Silicium/Mu-Silicium`、`apple-oss-distributions`、`blacktop/ipsw`（@blacktop）
+
 ### 子系统支持状态
 
 详细硬件参数与实机验证记录见 [porting.toml](porting.toml)（由 CI 自动校验）。
@@ -168,6 +180,18 @@ Source-only UniXNU Format 2 device repository for **OnePlus Pad 3 Pro** (`OPD251
 - **Display & DFPS**: Added DPU 13.0 **4-layer hardware composition**, UBWC 6.0 direct scanout, and live **60 / 90 / 120 / 144 Hz** DFPS switching (`dpu-dfps-set` in `IcelandBacklight.cpp`), plus USB-C DisplayPort and dual `KTZ8869` backlight.
 - **CPU/GPU DVFS, Thermal & Power**: Reworked CPU/GPU DVFS and thermal curves (`IcelandCpuFreqProbe.cpp`, `IcelandGpuPower.cpp`) with **4 performance modes** (`perf-mode`) and **thermal unlock** (`thermal-unlock`); fixed boot and wake-from-sleep power spikes; exposed `PerfMode`, `ThermalUnlock`, `PsciIdleTotal`, `PsciIdleFails`, `SleepPsciEntries`, and `SleepPsciDepth` telemetry in `IcelandBatteryProbe.cpp`.
 - **Companion Tools (`tools/`)**: Added pure source for `PadMonitor` (control panel for perf modes, thermal unlock, 60/90/120/144 Hz DFPS, live telemetry, and audio EQ), `PadAudio` (CoreAudio EQ plugin), `PadFpsHud` (FPS overlay), and `PadSwitchAndroid` (one-click reboot to Android Slot B).
+
+- **Pogo Keyboard & Trackpad (PR #2 / PR #10)**: Merged @takasugl's `package/pogo/` driver with opt-in keyboard/trackpad support (`pogo-kbd=4`) and lid cover sleep/wake, lighting restore, and IRQ fixes (`pogo-w=1`).
+
+### Acknowledgements
+
+Thanks to the following open-source projects, organizations, and contributors whose upstream work, references, and pull requests made this port possible:
+
+- **UniXNU Organization & Core Repos** (`UniXNU`, `NativeMetal`, `ArmCpu`, `UniXNU-sheng`, `uefi-iceland`): @rponeawa, @bluseliu50, @Jelly10086, @zus12873, @xVanTuring, @breezeczz, @Allenwdk, @xwsjjctz, @smeng9, @witheredAd, @superman32432432, @YF-97
+- **`PiPiGaui/UniXNU-baldur`**: @PiPiGaui (VM16K reference for `iceland-vm16k.patch`)
+- **`lenzhang/UniXNU-xiaomipad8pro` (`UniXNU-piano`)**: @lenzhang (DP and camera references)
+- **Pogo Keyboard / Trackpad & Cover Sleep/Wake (PR #2 / PR #10)**: @takasugl (`package/pogo/`)
+- **Other References & Upstream Projects**: `UniXNU-sm8850-common`, `UniXNU-caihong`, `UniXNU-xiaomi17u`, `MinimalAppleACM` contributors, `Project-Silicium/Mu-Silicium`, `apple-oss-distributions`, `blacktop/ipsw` (@blacktop)
 
 ### Installation & Deployment Guide
 
