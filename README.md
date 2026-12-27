@@ -58,7 +58,14 @@
 - **`PiPiGaui/UniXNU-baldur`**：@PiPiGaui（参考 `iceland-vm16k.patch` 的 VM16K 实现）
 - **`lenzhang/UniXNU-xiaomipad8pro`（`UniXNU-piano`）**：@lenzhang（参考 DP 与摄像头实现）
 - **原装触点键盘 / 触控板及合盖休眠唤醒（PR #2 / PR #10）**：@takasugl（`package/pogo/`）
-- **其他参考与上游项目**：`UniXNU-sm8850-common`、`UniXNU-caihong`、`UniXNU-xiaomi17u`、`MinimalAppleACM` 贡献者、`Project-Silicium/Mu-Silicium`、`apple-oss-distributions`、`blacktop/ipsw`（@blacktop）
+- **其他参考与上游项目**：
+  - `UniXNU-sm8850-common`：SM8850P 平台公共 SoC 定义、设备树与基础补丁（本地 `feeds.toml` 依赖源）
+  - `UniXNU-caihong`：参考 `PadCamera.cpp`（commit `9977d5de`）中的 SmartSens 摄像头驱动与寄存器探测逻辑
+  - `UniXNU-xiaomi17u`：参考 CSID RDI 状态位定义（`package/camera/IcelandCameraStream.h`）
+  - `MinimalAppleACM` 贡献者：提供 `package/acm/` 最小化软件上下文服务（BSD-2-Clause-Patent），用于 `coreauthd` / 系统设置授权弹窗
+  - `Project-Silicium/Mu-Silicium`：`uefi-iceland` 的上游 UEFI 固件基座
+  - `apple-oss-distributions`：提供 XNU、`IOHIDFamily`、`IOStorageFamily`、`IONetworkingFamily` 等开源基础组件
+  - `blacktop/ipsw`（@blacktop）：提供 IPSW 解包与 AEA 固件解密工具链
 
 ### 子系统支持状态
 
@@ -191,7 +198,14 @@ Thanks to the following open-source projects, organizations, and contributors wh
 - **`PiPiGaui/UniXNU-baldur`**: @PiPiGaui (VM16K reference for `iceland-vm16k.patch`)
 - **`lenzhang/UniXNU-xiaomipad8pro` (`UniXNU-piano`)**: @lenzhang (DP and camera references)
 - **Pogo Keyboard / Trackpad & Cover Sleep/Wake (PR #2 / PR #10)**: @takasugl (`package/pogo/`)
-- **Other References & Upstream Projects**: `UniXNU-sm8850-common`, `UniXNU-caihong`, `UniXNU-xiaomi17u`, `MinimalAppleACM` contributors, `Project-Silicium/Mu-Silicium`, `apple-oss-distributions`, `blacktop/ipsw` (@blacktop)
+- **Other References & Upstream Projects**:
+  - `UniXNU-sm8850-common`: Shared SM8850P SoC definitions, device tree, and base patches (local feed in `feeds.toml`)
+  - `UniXNU-caihong`: Reference for SmartSens camera driver and register probing from `PadCamera.cpp` (`9977d5de`)
+  - `UniXNU-xiaomi17u`: Reference for CSID RDI status bit definitions (`package/camera/IcelandCameraStream.h`)
+  - `MinimalAppleACM` contributors: Minimal software context service in `package/acm/` (BSD-2-Clause-Patent) for `coreauthd` / System Settings authorization sheets
+  - `Project-Silicium/Mu-Silicium`: Upstream UEFI firmware foundation for `uefi-iceland`
+  - `apple-oss-distributions`: Upstream open-source Darwin components (`xnu`, `IOHIDFamily`, `IOStorageFamily`, `IONetworkingFamily`)
+  - `blacktop/ipsw` (@blacktop): IPSW extraction and AEA decryption tooling
 
 ### Installation & Deployment Guide
 
