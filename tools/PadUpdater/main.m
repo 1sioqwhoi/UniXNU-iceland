@@ -313,7 +313,7 @@ static NSView *makeCard(NSRect fr, CGFloat radius) {
     if (![mr.URL.host.lowercaseString isEqualToString:@"api.github.com"]) [mr setValue:nil forHTTPHeaderField:@"Authorization"];
     completionHandler(mr);
 }
-- (void)renderChangelogWithTag:(NSString *)tag body:(NSString *)body commits:(NSArray *)commits {
+- (void)renderChangelogWithTag:(NSString *)tag body:(NSString *)body commits:(NSArray *)commits zhChangelog:(NSString *)zhChangelog {
     NSMutableAttributedString *out = [[NSMutableAttributedString alloc] init];
     NSDictionary *hdrA = @{ NSFontAttributeName:[NSFont boldSystemFontOfSize:12], NSForegroundColorAttributeName:[NSColor systemCyanColor] };
     NSDictionary *shaA = @{ NSFontAttributeName:[NSFont monospacedSystemFontOfSize:11 weight:NSFontWeightSemibold], NSForegroundColorAttributeName:[NSColor systemGreenColor] };
@@ -326,20 +326,50 @@ static NSView *makeCard(NSRect fr, CGFloat radius) {
             [out appendAttributedString:[[NSAttributedString alloc] initWithString:[NSString stringWithFormat:@"%@\n\n", trim] attributes:dtA]];
         }
     }
-    for (NSDictionary *c in commits) {
-        NSString *sha = [c[@"sha"] isKindOfClass:[NSString class]] ? c[@"sha"] : @"";
-        NSString *shortSha = sha.length >= 7 ? [sha substringToIndex:7] : @"?";
-        NSString *date = [c[@"commit"][@"author"][@"date"] isKindOfClass:[NSString class]] ? c[@"commit"][@"author"][@"date"] : @"";
-        NSString *shortDt = date.length >= 16 ? [[date substringWithRange:NSMakeRange(5, 11)] stringByReplacingOccurrencesOfString:@"T" withString:@" "] : @"";
-        NSString *rawMsg = [c[@"commit"][@"message"] isKindOfClass:[NSString class]] ? c[@"commit"][@"message"] : @"";
-        NSString *first = [[rawMsg componentsSeparatedByString:@"\n"] firstObject] ?: @"";
-        [out appendAttributedString:[[NSAttributedString alloc] initWithString:[NSString stringWithFormat:@"%@ ", shortSha] attributes:shaA]];
-        [out appendAttributedString:[[NSAttributedString alloc] initWithString:[NSString stringWithFormat:@"%@  ", shortDt] attributes:dtA]];
-        [out appendAttributedString:[[NSAttributedString alloc] initWithString:[NSString stringWithFormat:@"%@\n", first] attributes:msgA]];
+    NSUInteger zhCount = 0;
+    if (zhChangelog.length) {
+        NSArray<NSString *> *lines = [zhChangelog componentsSeparatedByCharactersInSet:[NSCharacterSet newlineCharacterSet]];
+        for (NSString *raw in lines) {
+            NSString *line = [raw stringByTrimmingCharactersInSet:[NSCharacterSet whitespaceCharacterSet]];
+            if (!line.length || [line hasPrefix:@"#"]) continue;
+            if ([line hasPrefix:@"- "]) {
+                NSString *entry = [line substringFromIndex:2];
+                NSArray<NSString *> *parts = [entry componentsSeparatedByString:@" | "];
+                if (parts.count >= 3) {
+                    NSString *sha = parts[0];
+                    NSString *dt = parts[1];
+                    NSString *msg = [[parts subarrayWithRange:NSMakeRange(2, parts.count - 2)] componentsJoinedByString:@" | "];
+                    [out appendAttributedString:[[NSAttributedString alloc] initWithString:[NSString stringWithFormat:@"%@ ", sha] attributes:shaA]];
+                    [out appendAttributedString:[[NSAttributedString alloc] initWithString:[NSString stringWithFormat:@"%@  ", dt] attributes:dtA]];
+                    [out appendAttributedString:[[NSAttributedString alloc] initWithString:[NSString stringWithFormat:@"%@\n", msg] attributes:msgA]];
+                    zhCount++;
+                    continue;
+                }
+                [out appendAttributedString:[[NSAttributedString alloc] initWithString:[NSString stringWithFormat:@"• %@\n", entry] attributes:msgA]];
+                zhCount++;
+            } else {
+                [out appendAttributedString:[[NSAttributedString alloc] initWithString:[NSString stringWithFormat:@"%@\n", line] attributes:dtA]];
+            }
+        }
+    }
+    if (zhCount == 0) {
+        for (NSDictionary *c in commits) {
+            NSString *sha = [c[@"sha"] isKindOfClass:[NSString class]] ? c[@"sha"] : @"";
+            NSString *shortSha = sha.length >= 7 ? [sha substringToIndex:7] : @"?";
+            NSString *date = [c[@"commit"][@"author"][@"date"] isKindOfClass:[NSString class]] ? c[@"commit"][@"author"][@"date"] : @"";
+            NSString *shortDt = date.length >= 16 ? [[date substringWithRange:NSMakeRange(5, 11)] stringByReplacingOccurrencesOfString:@"T" withString:@" "] : @"";
+            NSString *rawMsg = [c[@"commit"][@"message"] isKindOfClass:[NSString class]] ? c[@"commit"][@"message"] : @"";
+            NSString *first = [[rawMsg componentsSeparatedByString:@"\n"] firstObject] ?: @"";
+            [out appendAttributedString:[[NSAttributedString alloc] initWithString:[NSString stringWithFormat:@"%@ ", shortSha] attributes:shaA]];
+            [out appendAttributedString:[[NSAttributedString alloc] initWithString:[NSString stringWithFormat:@"%@  ", shortDt] attributes:dtA]];
+            [out appendAttributedString:[[NSAttributedString alloc] initWithString:[NSString stringWithFormat:@"%@\n", first] attributes:msgA]];
+        }
     }
     if (!out.length) [out appendAttributedString:[[NSAttributedString alloc] initWithString:@"暂无可显示的更新日志。" attributes:dtA]];
     [self.changelogView.textStorage setAttributedString:out];
-    self.changelogMetaLabel.stringValue = [NSString stringWithFormat:@"最近 %lu 条提交", (unsigned long)commits.count];
+    self.changelogMetaLabel.stringValue = zhCount > 0
+        ? [NSString stringWithFormat:@"中文日志 · %lu 条", (unsigned long)zhCount]
+        : [NSString stringWithFormat:@"最近 %lu 条提交", (unsigned long)commits.count];
 }
 - (void)checkUpdates:(id)sender {
     (void)sender;
@@ -363,10 +393,23 @@ static NSView *makeCard(NSRect fr, CGFloat radius) {
                 if (sha.length >= 7) topInfo = [NSString stringWithFormat:@"main @ %@", [sha substringToIndex:7]];
             }
         }
-        [self fetchReleaseForRepo:repo commits:commits topInfo:topInfo];
+        [self fetchChineseChangelogForRepo:repo commits:commits topInfo:topInfo];
     }] resume];
 }
-- (void)fetchReleaseForRepo:(NSString *)repo commits:(NSArray *)commits topInfo:(NSString *)topInfo {
+- (void)fetchChineseChangelogForRepo:(NSString *)repo commits:(NSArray *)commits topInfo:(NSString *)topInfo {
+    NSString *zhURL = [NSString stringWithFormat:@"https://api.github.com/repos/%@/contents/CHANGELOG.zh-CN.md?ref=main", repo];
+    NSMutableURLRequest *req = [self githubRequest:zhURL];
+    [req setValue:@"application/vnd.github.raw+json" forHTTPHeaderField:@"Accept"];
+    [[[NSURLSession sharedSession] dataTaskWithRequest:req completionHandler:^(NSData *zd, NSURLResponse *zr, NSError *ze) {
+        NSHTTPURLResponse *zhr = (NSHTTPURLResponse *)zr;
+        NSString *zhText = nil;
+        if (!ze && zhr.statusCode == 200 && zd.length) {
+            zhText = [[NSString alloc] initWithData:zd encoding:NSUTF8StringEncoding];
+        }
+        [self fetchReleaseForRepo:repo commits:commits topInfo:topInfo zhChangelog:zhText];
+    }] resume];
+}
+- (void)fetchReleaseForRepo:(NSString *)repo commits:(NSArray *)commits topInfo:(NSString *)topInfo zhChangelog:(NSString *)zhChangelog {
     NSString *relURL = [NSString stringWithFormat:@"https://api.github.com/repos/%@/releases/latest", repo];
     [[[NSURLSession sharedSession] dataTaskWithRequest:[self githubRequest:relURL] completionHandler:^(NSData *rd, NSURLResponse *rr, NSError *re) {
         NSHTTPURLResponse *rhr = (NSHTTPURLResponse *)rr;
@@ -394,7 +437,7 @@ static NSView *makeCard(NSRect fr, CGFloat radius) {
             self.pendingBootName = bootName;
             self.pendingBootSha256 = isValidSha256Hex(bootSha) ? bootSha : nil;
             self.stageBootBtn.enabled = (bootURL.length > 0);
-            [self renderChangelogWithTag:tag body:body commits:commits];
+            [self renderChangelogWithTag:tag body:body commits:commits zhChangelog:zhChangelog];
             if (tag.length) {
                 self.remoteLabel.stringValue = [NSString stringWithFormat:@"远端: %@ · %@", topInfo, tag];
                 self.statusLabel.stringValue = bootURL.length ? @"状态: 发现可暂存 96 MiB 镜像" : @"状态: 已拉取更新日志";
@@ -402,7 +445,7 @@ static NSView *makeCard(NSRect fr, CGFloat radius) {
                 self.remoteLabel.stringValue = [NSString stringWithFormat:@"远端: %@（无 Release）", topInfo];
                 self.statusLabel.stringValue = @"状态: 已拉取更新日志";
             }
-            [self appendLog:[NSString stringWithFormat:@"检查完成: %@，%lu 条提交%@", topInfo, (unsigned long)commits.count, tag.length ? [NSString stringWithFormat:@"，Release %@", tag] : @""]];
+            [self appendLog:[NSString stringWithFormat:@"检查完成: %@，%lu 条提交%@%@", topInfo, (unsigned long)commits.count, zhChangelog.length ? @"（已加载中文日志）" : @"", tag.length ? [NSString stringWithFormat:@"，Release %@", tag] : @""]];
             [self refreshLocalStatus];
         });
     }] resume];
