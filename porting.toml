@@ -24,6 +24,7 @@ findings = [
   "2026-12-28: Extended tools/PadUpdater with Keychain-stored Fine-Grained PAT, cloud-build.yml workflow_dispatch trigger, and Actions Artifact query/download (strips Authorization header on off-host redirects; saves into private 0700 artifacts/ dir).",
   "2026-12-28: Redesigned tools/PadUpdater/main.m with an 860x640 NSVisualEffectView HUD frosted-glass 4-card UI and an auto-fetched GitHub changelog card (latest 8 commits on main plus Release notes if present).",
   "2026-12-28: Added CHANGELOG.zh-CN.md and updated tools/PadUpdater/main.m to prefer Chinese changelog entries via GitHub Contents API with fallback to commit messages.",
+  "2026-12-28: Added UniXNU BSD-2-Clause-Patent LICENSE, converted CHANGELOG.zh-CN.md timestamps to CST (UTC+8), hid commit hashes in PadUpdater UI, and converted fallback API commit dates to local timezone.",
 ]
 completion = ["All source pins resolve; every selected component has a record; status shows the intended overrides and patch order; repository stays strictly source-only."]
 limits = ["SoC feed currently points to local ../UniXNU-sm8850-common until published."]

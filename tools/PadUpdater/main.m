@@ -316,7 +316,6 @@ static NSView *makeCard(NSRect fr, CGFloat radius) {
 - (void)renderChangelogWithTag:(NSString *)tag body:(NSString *)body commits:(NSArray *)commits zhChangelog:(NSString *)zhChangelog {
     NSMutableAttributedString *out = [[NSMutableAttributedString alloc] init];
     NSDictionary *hdrA = @{ NSFontAttributeName:[NSFont boldSystemFontOfSize:12], NSForegroundColorAttributeName:[NSColor systemCyanColor] };
-    NSDictionary *shaA = @{ NSFontAttributeName:[NSFont monospacedSystemFontOfSize:11 weight:NSFontWeightSemibold], NSForegroundColorAttributeName:[NSColor systemGreenColor] };
     NSDictionary *dtA  = @{ NSFontAttributeName:[NSFont monospacedSystemFontOfSize:10.5 weight:NSFontWeightRegular], NSForegroundColorAttributeName:[NSColor secondaryLabelColor] };
     NSDictionary *msgA = @{ NSFontAttributeName:[NSFont systemFontOfSize:12], NSForegroundColorAttributeName:[NSColor labelColor] };
     if (tag.length) {
@@ -336,10 +335,8 @@ static NSView *makeCard(NSRect fr, CGFloat radius) {
                 NSString *entry = [line substringFromIndex:2];
                 NSArray<NSString *> *parts = [entry componentsSeparatedByString:@" | "];
                 if (parts.count >= 3) {
-                    NSString *sha = parts[0];
                     NSString *dt = parts[1];
                     NSString *msg = [[parts subarrayWithRange:NSMakeRange(2, parts.count - 2)] componentsJoinedByString:@" | "];
-                    [out appendAttributedString:[[NSAttributedString alloc] initWithString:[NSString stringWithFormat:@"%@ ", sha] attributes:shaA]];
                     [out appendAttributedString:[[NSAttributedString alloc] initWithString:[NSString stringWithFormat:@"%@  ", dt] attributes:dtA]];
                     [out appendAttributedString:[[NSAttributedString alloc] initWithString:[NSString stringWithFormat:@"%@\n", msg] attributes:msgA]];
                     zhCount++;
@@ -353,14 +350,19 @@ static NSView *makeCard(NSRect fr, CGFloat radius) {
         }
     }
     if (zhCount == 0) {
+        NSISO8601DateFormatter *iso = [[NSISO8601DateFormatter alloc] init];
+        NSDateFormatter *localFmt = [[NSDateFormatter alloc] init];
+        localFmt.timeZone = [NSTimeZone localTimeZone];
+        localFmt.dateFormat = @"MM-dd HH:mm";
         for (NSDictionary *c in commits) {
-            NSString *sha = [c[@"sha"] isKindOfClass:[NSString class]] ? c[@"sha"] : @"";
-            NSString *shortSha = sha.length >= 7 ? [sha substringToIndex:7] : @"?";
             NSString *date = [c[@"commit"][@"author"][@"date"] isKindOfClass:[NSString class]] ? c[@"commit"][@"author"][@"date"] : @"";
-            NSString *shortDt = date.length >= 16 ? [[date substringWithRange:NSMakeRange(5, 11)] stringByReplacingOccurrencesOfString:@"T" withString:@" "] : @"";
+            NSDate *parsed = date.length ? [iso dateFromString:date] : nil;
+            NSString *shortDt = parsed ? [localFmt stringFromDate:parsed] : @"";
+            if (!shortDt.length && date.length >= 16) {
+                shortDt = [[date substringWithRange:NSMakeRange(5, 11)] stringByReplacingOccurrencesOfString:@"T" withString:@" "];
+            }
             NSString *rawMsg = [c[@"commit"][@"message"] isKindOfClass:[NSString class]] ? c[@"commit"][@"message"] : @"";
             NSString *first = [[rawMsg componentsSeparatedByString:@"\n"] firstObject] ?: @"";
-            [out appendAttributedString:[[NSAttributedString alloc] initWithString:[NSString stringWithFormat:@"%@ ", shortSha] attributes:shaA]];
             [out appendAttributedString:[[NSAttributedString alloc] initWithString:[NSString stringWithFormat:@"%@  ", shortDt] attributes:dtA]];
             [out appendAttributedString:[[NSAttributedString alloc] initWithString:[NSString stringWithFormat:@"%@\n", first] attributes:msgA]];
         }
