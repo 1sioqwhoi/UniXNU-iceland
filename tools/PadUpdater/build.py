@@ -34,6 +34,7 @@ def build_stubs(obj: Path, out_dir: Path) -> list[Path]:
         SDK / 'System/Library/Frameworks/Foundation.framework/Foundation.tbd',
         SDK / 'System/Library/Frameworks/AppKit.framework/AppKit.tbd',
         SDK / 'System/Library/Frameworks/CoreGraphics.framework/CoreGraphics.tbd',
+        SDK / 'System/Library/Frameworks/Security.framework/Security.tbd',
     ]
     tbds = [p for p in tbds if p.is_file()]
     sym_map = tbd_to_stub_dylibs.collect_tbd_symbols(tbds)

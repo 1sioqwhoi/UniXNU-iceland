@@ -1,6 +1,40 @@
 #import <Cocoa/Cocoa.h>
 #import <CommonCrypto/CommonDigest.h>
+#import <Security/Security.h>
 #import <sys/stat.h>
+
+static NSString *const kPatKeychainService = @"com.unixnu.padupdater.github-pat";
+static NSString *const kPatKeychainAccount = @"github";
+
+static NSString *loadGitHubPAT(void) {
+    NSDictionary *q = @{
+        (__bridge id)kSecClass: (__bridge id)kSecClassGenericPassword,
+        (__bridge id)kSecAttrService: kPatKeychainService,
+        (__bridge id)kSecAttrAccount: kPatKeychainAccount,
+        (__bridge id)kSecReturnData: @YES,
+        (__bridge id)kSecMatchLimit: (__bridge id)kSecMatchLimitOne,
+    };
+    CFTypeRef result = NULL;
+    OSStatus st = SecItemCopyMatching((__bridge CFDictionaryRef)q, &result);
+    if (st != errSecSuccess || !result) return nil;
+    NSData *d = (__bridge_transfer NSData *)result;
+    return [[NSString alloc] initWithData:d encoding:NSUTF8StringEncoding];
+}
+
+static BOOL saveGitHubPAT(NSString *pat) {
+    NSDictionary *q = @{
+        (__bridge id)kSecClass: (__bridge id)kSecClassGenericPassword,
+        (__bridge id)kSecAttrService: kPatKeychainService,
+        (__bridge id)kSecAttrAccount: kPatKeychainAccount,
+    };
+    SecItemDelete((__bridge CFDictionaryRef)q);
+    if (!pat.length) return YES;
+    NSData *d = [pat dataUsingEncoding:NSUTF8StringEncoding];
+    NSMutableDictionary *add = [q mutableCopy];
+    add[(__bridge id)kSecValueData] = d;
+    add[(__bridge id)kSecAttrAccessible] = (__bridge id)kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly;
+    return SecItemAdd((__bridge CFDictionaryRef)add, NULL) == errSecSuccess;
+}
 
 static NSString *const kDefaultRepo = @"UniXNU/UniXNU-iceland";
 static NSString *const kRepoDefaultsKey = @"PadUpdaterGitHubRepo";
@@ -94,7 +128,7 @@ static NSString *stagingBaseDir(void) {
     return sup;
 }
 
-@interface AppDelegate : NSObject <NSApplicationDelegate, NSWindowDelegate>
+@interface AppDelegate : NSObject <NSApplicationDelegate, NSWindowDelegate, NSURLSessionTaskDelegate>
 @property (strong) NSWindow *window;
 @property (strong) NSTextField *repoField;
 @property (strong) NSTextField *statusLabel;
@@ -108,6 +142,13 @@ static NSString *stagingBaseDir(void) {
 @property (copy) NSString *pendingBootURL;
 @property (copy) NSString *pendingBootSha256;
 @property (copy) NSString *pendingBootName;
+@property (strong) NSSecureTextField *patField;
+@property (strong) NSTextField *artifactLabel;
+@property (strong) NSButton *dispatchBtn;
+@property (strong) NSButton *listArtifactsBtn;
+@property (strong) NSButton *dlArtifactBtn;
+@property (copy) NSString *pendingArtifactURL;
+@property (copy) NSString *pendingArtifactName;
 @end
 
 @implementation AppDelegate
@@ -164,7 +205,7 @@ static NSString *stagingBaseDir(void) {
 
 - (void)applicationDidFinishLaunching:(NSNotification *)n {
     (void)n;
-    NSRect fr = NSMakeRect(0, 0, 720, 560);
+    NSRect fr = NSMakeRect(0, 0, 720, 620);
     self.window = [[NSWindow alloc] initWithContentRect:fr
         styleMask:(NSWindowStyleMaskTitled|NSWindowStyleMaskClosable|NSWindowStyleMaskMiniaturizable)
         backing:NSBackingStoreBuffered defer:NO];
@@ -196,7 +237,22 @@ static NSString *stagingBaseDir(void) {
     [cv addSubview:self.wpaLabel];
     [cv addSubview:self.bootStagedLabel];
 
-    self.stageBootBtn = [self makeBtn:@"下载并暂存 96 MiB AVB" f:NSMakeRect(20, 318, 210, 30) a:@selector(stageBootImage:)];
+    [cv addSubview:[self makeLbl:@"PAT (钥匙串):" f:NSMakeRect(20, 562, 90, 20) sz:12 b:YES c:nil]];
+    self.patField = [[NSSecureTextField alloc] initWithFrame:NSMakeRect(112, 560, 280, 24)];
+    self.patField.placeholderString = loadGitHubPAT().length ? @"已保存在 Keychain（留空点清除）" : @"Fine-Grained PAT (actions:write/read)";
+    [cv addSubview:self.patField];
+    [cv addSubview:[self makeBtn:@"保存 PAT" f:NSMakeRect(402, 558, 90, 28) a:@selector(savePat:)]];
+    [cv addSubview:[self makeBtn:@"清除 PAT" f:NSMakeRect(498, 558, 90, 28) a:@selector(clearPat:)]];
+    self.artifactLabel = [self makeLbl:@"云构建 / Artifact: 尚未查询" f:NSMakeRect(20, 338, 680, 18) sz:12 b:NO c:[NSColor secondaryLabelColor]];
+    [cv addSubview:self.artifactLabel];
+    self.dispatchBtn = [self makeBtn:@"触发云构建" f:NSMakeRect(238, 308, 120, 30) a:@selector(dispatchCloudBuild:)];
+    self.listArtifactsBtn = [self makeBtn:@"查询 Artifacts" f:NSMakeRect(366, 308, 130, 30) a:@selector(checkArtifacts:)];
+    self.dlArtifactBtn = [self makeBtn:@"下载最新 Artifact" f:NSMakeRect(504, 308, 150, 30) a:@selector(downloadArtifact:)];
+    self.dlArtifactBtn.enabled = NO;
+    [cv addSubview:self.dispatchBtn];
+    [cv addSubview:self.listArtifactsBtn];
+    [cv addSubview:self.dlArtifactBtn];
+    self.stageBootBtn = [self makeBtn:@"下载并暂存 96 MiB AVB" f:NSMakeRect(20, 308, 210, 30) a:@selector(stageBootImage:)];
     self.stageBootBtn.enabled = NO;
     [cv addSubview:self.stageBootBtn];
     [cv addSubview:[self makeLbl:@"白名单回滚（仅限存在 .prev 备份的配套 App）:" f:NSMakeRect(20, 288, 420, 18) sz:12 b:YES c:nil]];
@@ -241,6 +297,10 @@ static NSString *stagingBaseDir(void) {
     NSMutableURLRequest *req = [NSMutableURLRequest requestWithURL:url cachePolicy:NSURLRequestReloadIgnoringLocalCacheData timeoutInterval:20.0];
     [req setValue:@"PadUpdater/1.0 (OPD2513)" forHTTPHeaderField:@"User-Agent"];
     [req setValue:@"application/vnd.github+json" forHTTPHeaderField:@"Accept"];
+    if ([url.host.lowercaseString isEqualToString:@"api.github.com"]) {
+        NSString *pat = loadGitHubPAT();
+        if (pat.length) [req setValue:[NSString stringWithFormat:@"Bearer %@", pat] forHTTPHeaderField:@"Authorization"];
+    }
     return req;
 }
 
@@ -434,6 +494,109 @@ static NSString *stagingBaseDir(void) {
     }
     if (movedOld) [fm moveItemAtPath:tmpPath toPath:prevPath error:nil];
     [self appendLog:[NSString stringWithFormat:@"已回滚 %@（原版本已互换保留在 %@.prev）。", appName, appName]];
+}
+
+- (void)URLSession:(NSURLSession *)session task:(NSURLSessionTask *)task willPerformHTTPRedirection:(NSHTTPURLResponse *)response newRequest:(NSURLRequest *)request completionHandler:(void (^)(NSURLRequest *))completionHandler {
+    (void)session; (void)task; (void)response;
+    NSMutableURLRequest *mr = [request mutableCopy];
+    if (![mr.URL.host.lowercaseString isEqualToString:@"api.github.com"]) [mr setValue:nil forHTTPHeaderField:@"Authorization"];
+    completionHandler(mr);
+}
+
+- (void)savePat:(id)sender {
+    (void)sender;
+    NSString *pat = [self.patField.stringValue stringByTrimmingCharactersInSet:[NSCharacterSet whitespaceAndNewlineCharacterSet]];
+    if (!pat.length) { [self appendLog:@"PAT 为空，未修改钥匙串。"]; return; }
+    BOOL ok = saveGitHubPAT(pat);
+    self.patField.stringValue = @"";
+    self.patField.placeholderString = ok ? @"已保存在 Keychain" : @"保存失败";
+    [self appendLog:ok ? @"已将 PAT 安全存入 macOS Keychain。" : @"写入 Keychain 失败。"];
+}
+
+- (void)clearPat:(id)sender {
+    (void)sender;
+    saveGitHubPAT(@"");
+    self.patField.stringValue = @"";
+    self.patField.placeholderString = @"Fine-Grained PAT (actions:write/read)";
+    [self appendLog:@"已从 macOS Keychain 清除 PAT。"];
+}
+
+- (void)dispatchCloudBuild:(id)sender {
+    (void)sender;
+    NSString *repo = [self validatedRepo];
+    if (!repo || !loadGitHubPAT().length) { [self appendLog:@"请先填写 owner/repo 并保存 PAT。"]; return; }
+    NSMutableURLRequest *req = [self githubRequest:[NSString stringWithFormat:@"https://api.github.com/repos/%@/actions/workflows/cloud-build.yml/dispatches", repo]];
+    req.HTTPMethod = @"POST";
+    [req setValue:@"application/json" forHTTPHeaderField:@"Content-Type"];
+    req.HTTPBody = [NSJSONSerialization dataWithJSONObject:@{@"ref":@"main", @"inputs":@{@"target":@"apps"}} options:0 error:nil];
+    [[[NSURLSession sharedSession] dataTaskWithRequest:req completionHandler:^(NSData *d, NSURLResponse *r, NSError *e) {
+        (void)d;
+        NSInteger code = ((NSHTTPURLResponse *)r).statusCode;
+        [self appendLog:(!e && code == 204) ? @"已触发 cloud-build.yml（target=apps）。" : [NSString stringWithFormat:@"触发云构建失败 (HTTP %ld)", (long)code]];
+    }] resume];
+}
+
+- (void)checkArtifacts:(id)sender {
+    (void)sender;
+    NSString *repo = [self validatedRepo];
+    if (!repo) { [self appendLog:@"仓库格式必须为 owner/repo。"]; return; }
+    self.pendingArtifactURL = nil;
+    self.pendingArtifactName = nil;
+    self.dlArtifactBtn.enabled = NO;
+    NSMutableURLRequest *req = [self githubRequest:[NSString stringWithFormat:@"https://api.github.com/repos/%@/actions/artifacts?per_page=10", repo]];
+    [[[NSURLSession sharedSession] dataTaskWithRequest:req completionHandler:^(NSData *d, NSURLResponse *r, NSError *e) {
+        NSInteger code = ((NSHTTPURLResponse *)r).statusCode;
+        NSString *msg = [NSString stringWithFormat:@"Artifacts 查询失败 (HTTP %ld)", (long)code];
+        if (!e && code == 200 && d) {
+            NSDictionary *j = [NSJSONSerialization JSONObjectWithData:d options:0 error:nil];
+            NSArray *arr = [j[@"artifacts"] isKindOfClass:[NSArray class]] ? j[@"artifacts"] : @[];
+            for (NSDictionary *a in arr) {
+                if (![a[@"expired"] boolValue] && [a[@"name"] isKindOfClass:[NSString class]] && [a[@"archive_download_url"] isKindOfClass:[NSString class]]) {
+                    self.pendingArtifactName = a[@"name"];
+                    self.pendingArtifactURL = a[@"archive_download_url"];
+                    msg = [NSString stringWithFormat:@"最新 Artifact: %@ (%@ B)", self.pendingArtifactName, a[@"size_in_bytes"] ?: @"?"];
+                    break;
+                }
+            }
+            if (!self.pendingArtifactURL) msg = @"暂无可用 Actions Artifact（可能仍在构建中）。";
+        }
+        dispatch_async(dispatch_get_main_queue(), ^{
+            self.artifactLabel.stringValue = msg;
+            self.dlArtifactBtn.enabled = (self.pendingArtifactURL.length > 0 && loadGitHubPAT().length > 0);
+            [self appendLog:msg];
+        });
+    }] resume];
+}
+
+- (void)downloadArtifact:(id)sender {
+    (void)sender;
+    if (!self.pendingArtifactURL.length || !loadGitHubPAT().length) {
+        [self appendLog:@"下载 Actions Artifact 需要先保存 PAT。"];
+        return;
+    }
+    self.dlArtifactBtn.enabled = NO;
+    NSMutableURLRequest *req = [self githubRequest:self.pendingArtifactURL];
+    NSURLSession *sess = [NSURLSession sessionWithConfiguration:[NSURLSessionConfiguration defaultSessionConfiguration] delegate:self delegateQueue:nil];
+    [[sess downloadTaskWithRequest:req completionHandler:^(NSURL *loc, NSURLResponse *r, NSError *e) {
+        NSInteger code = ((NSHTTPURLResponse *)r).statusCode;
+        BOOL ok = NO;
+        NSString *outMsg = [NSString stringWithFormat:@"Artifact 下载失败 (HTTP %ld)", (long)code];
+        if (!e && loc && code == 200) {
+            NSString *dir = [stagingBaseDir() stringByAppendingPathComponent:@"artifacts"];
+            ensurePrivateDir(dir);
+            NSString *dst = [dir stringByAppendingPathComponent:[NSString stringWithFormat:@"%@.zip", self.pendingArtifactName ?: @"artifact"]];
+            NSFileManager *fm = [NSFileManager defaultManager];
+            [fm removeItemAtPath:dst error:nil];
+            ok = [fm moveItemAtURL:loc toURL:[NSURL fileURLWithPath:dst] error:nil];
+            if (ok) outMsg = [NSString stringWithFormat:@"已暂存 Artifact: %@ (SHA256=%@)", dst, sha256HexOfFile(dst) ?: @"?"];
+        }
+        [sess finishTasksAndInvalidate];
+        dispatch_async(dispatch_get_main_queue(), ^{
+            self.dlArtifactBtn.enabled = (self.pendingArtifactURL.length > 0);
+            self.artifactLabel.stringValue = ok ? @"Artifact 下载校验完成（保存在 artifacts/）" : outMsg;
+            [self appendLog:outMsg];
+        });
+    }] resume];
 }
 
 @end

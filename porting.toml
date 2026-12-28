@@ -21,6 +21,7 @@ findings = [
   "2026-12-27: Updated configs/iceland_macos_defconfig (CONFIG_XNU_ARM64_16K_PAGES=n, CONFIG_XNU_NATIVE_CS_HASH_CACHE=n, -DICELAND_VM16K=1) with iceland-vm16k.patch for ~15 GiB usable RAM alongside full 16 GB UEFI memory map; added pure-source companion tools under tools/.",
   "2026-12-28: Added tools/PadUpdater/ (Info.plist, build.py, main.m), a standalone GitHub HTTPS staging updater (safe mode: validates 96 MiB AVB 1.0 header/footer/size/SHA-256 into private 0700 staging dir without writing partitions directly, and supports whitelisted .prev app rollback).",
   "2026-12-28: Added .github/workflows/cloud-build.yml (workflow_dispatch on macos-15) to build and ad-hoc sign pure-source companion apps into a 7-day GitHub Actions artifact (opd2513-companion-apps) with ota-manifest.json and SHA-256 checksums, keeping the public repository free of proprietary firmware or boot images.",
+  "2026-12-28: Extended tools/PadUpdater with Keychain-stored Fine-Grained PAT, cloud-build.yml workflow_dispatch trigger, and Actions Artifact query/download (strips Authorization header on off-host redirects; saves into private 0700 artifacts/ dir).",
 ]
 completion = ["All source pins resolve; every selected component has a record; status shows the intended overrides and patch order; repository stays strictly source-only."]
 limits = ["SoC feed currently points to local ../UniXNU-sm8850-common until published."]
