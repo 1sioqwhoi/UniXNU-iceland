@@ -243,3 +243,7 @@ Thanks to the following open-source projects, organizations, and contributors wh
    bash tools/PadAudio/build.sh
    ```
    Copy the resulting `.app` bundles to `/Applications/` on the tablet.
+
+## License
+
+This repository is licensed under the **BSD-2-Clause-Patent** license (`SPDX-License-Identifier: BSD-2-Clause-Patent`), matching upstream UniXNU. See [`LICENSE`](LICENSE) for the full license text.
