@@ -22,6 +22,7 @@ findings = [
   "2026-12-28: Added tools/PadUpdater/ (Info.plist, build.py, main.m), a standalone GitHub HTTPS staging updater (safe mode: validates 96 MiB AVB 1.0 header/footer/size/SHA-256 into private 0700 staging dir without writing partitions directly, and supports whitelisted .prev app rollback).",
   "2026-12-28: Added .github/workflows/cloud-build.yml (workflow_dispatch on macos-26) to build and ad-hoc sign pure-source companion apps into a 7-day GitHub Actions artifact (opd2513-companion-apps) with ota-manifest.json and SHA-256 checksums, keeping the public repository free of proprietary firmware or boot images.",
   "2026-12-28: Extended tools/PadUpdater with Keychain-stored Fine-Grained PAT, cloud-build.yml workflow_dispatch trigger, and Actions Artifact query/download (strips Authorization header on off-host redirects; saves into private 0700 artifacts/ dir).",
+  "2026-12-28: Redesigned tools/PadUpdater/main.m with an 860x640 NSVisualEffectView HUD frosted-glass 4-card UI and an auto-fetched GitHub changelog card (latest 8 commits on main plus Release notes if present).",
 ]
 completion = ["All source pins resolve; every selected component has a record; status shows the intended overrides and patch order; repository stays strictly source-only."]
 limits = ["SoC feed currently points to local ../UniXNU-sm8850-common until published."]
