@@ -32,7 +32,7 @@
 - **`v2026.12.30` 驱动与合规同步**
   - **UFS 多队列（`ufs3`）**：16 槽位 UFS MQ DMA + GIC SPI 中断与 `IORWLock` 并发保护。
   - **VPU 硬解（`vpufix9`）**：保持 `VIDEO_CC` PLL / RPMh 单次投票，完善 `iris_media` 会话校验与诊断。
-  - **显示与电源/外设**：DPU Overlay 池扩至 288 MiB（含 8×2 MiB 光标池）与 swap 锁；细化 GPU/CPU 三档功耗与四级温控；新增 ADSP QMI SSC（`0x190`）ALS 环境光背光联动；补全 Wi-Fi/BT 休眠联动、BLE HID 输入加速与 Pogo 键盘诊断。
+  - **显示与电源/外设**：DPU Overlay 池扩至 288 MiB（含 8×2 MiB 光标池）与 swap 锁；细化 GPU/CPU 三档功耗与四级温控；补全 Wi-Fi/BT 休眠联动、BLE HID 输入加速与 Pogo 键盘诊断。
   - **纯源码清理**：删除 3 个 `.icns` 二进制图标并加入 `.gitignore`，移除 `tools/PadUpdater`。
 - **内存与 XNU 12377 补丁（`series` 共 18 个激活补丁）**
   - 新增 `iceland-vm16k.patch`（配合 `uefi-iceland` 完整 16 GB 内存映射与 `ICELAND_VM16K=1`），将 macOS 可用内存提升至约 `15 GiB`。
