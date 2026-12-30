@@ -12,6 +12,8 @@
 
 > **严格零二进制规范**：本仓库**仅包含源码、设备树、内核补丁、ABI 元数据 JSON、构建脚本、配套工具源码与纯文本启动日志**。任何闭源固件（`.bin`/`.fw`/`.mbn`/`.tlv`/`.img`）、IPSW/DMG/AEA 镜像、kernelcache、Mach-O/ELF 二进制或编译产物均**不会**进入 Git 工作区或提交历史。
 
+> **苹果在线服务说明**：本仓库**暂不提供**也不包含任何与 **Apple ID、iCloud、Apple Music** 等苹果在线账号或 DRM 服务相关的补丁、绕过脚本或配置，仅专注于本地硬件驱动与开源移植。
+
 ### 硬件基线（`OPD2513` / `OP6547L1`）
 
 - **处理器与安全特性**：高通 `SM8850P`（Snapdragon 8 Elite Gen 5），8 核 Oryon V3（6×M `0x512f0021` + 2×P `0x513f0021`），硬件仅实现 4 KiB 页粒度（通过 `iceland-vm16k.patch` 适配 16 KiB 虚拟内存视图），支持 EL0/EL1 `APA3=5`（QARMA3 + `FEAT_FPAC`）与 `GPA3=1`
@@ -27,6 +29,11 @@
 
 ### 目前已实现与最新改动
 
+- **`v2026.12.30` 驱动与合规同步**
+  - **UFS 多队列（`ufs3`）**：16 槽位 UFS MQ DMA + GIC SPI 中断与 `IORWLock` 并发保护。
+  - **VPU 硬解（`vpufix9`）**：保持 `VIDEO_CC` PLL / RPMh 单次投票，完善 `iris_media` 会话校验与诊断。
+  - **显示与电源/外设**：DPU Overlay 池扩至 288 MiB（含 8×2 MiB 光标池）与 swap 锁；细化 GPU/CPU 三档功耗与四级温控；新增 ADSP QMI SSC（`0x190`）ALS 环境光背光联动；补全 Wi-Fi/BT 休眠联动、BLE HID 输入加速与 Pogo 键盘诊断。
+  - **纯源码清理**：删除 3 个 `.icns` 二进制图标并加入 `.gitignore`，移除 `tools/PadUpdater`。
 - **内存与 XNU 12377 补丁（`series` 共 18 个激活补丁）**
   - 新增 `iceland-vm16k.patch`（配合 `uefi-iceland` 完整 16 GB 内存映射与 `ICELAND_VM16K=1`），将 macOS 可用内存提升至约 `15 GiB`。
   - 新增 `iceland-ccidx-cache-info.patch`（CCIDX 缓存信息）、`iceland-edge-prefer-p-cluster.patch`（交互调度优先 P 核）、`iceland-armv8-crypto-ext.patch`（ARMv8 加密扩展）。
@@ -171,6 +178,8 @@ bash tools/PadAudio/build.sh
 Source-only UniXNU Format 2 device repository for **OnePlus Pad 3 Pro** (`OPD2513` / `OP6547L1`, Qualcomm **SM8850P / Snapdragon 8 Elite Gen 5**, 16 GB LPDDR5X RAM with ~`15 GiB` usable in macOS via `uefi-iceland` full memory map and `vm16k`, 3392×2400 **60 / 90 / 120 / 144 Hz** dual-DSI panel, UFS 4.1, Adreno 840), targeting **macOS 27.3 (`26C5035r`, `arm64e`)**.
 
 > **Zero-Binaries Policy**: This repository contains **source code, device trees, kernel patches, ABI metadata JSON, build scripts, companion tool sources, and plain-text logs only**. No proprietary firmware blobs (`.bin`/`.fw`/`.mbn`/`.tlv`/`.img`), IPSW/DMG/AEA files, kernelcaches, Mach-O/ELF binaries, or compiled archives are stored in Git or Git history.
+
+> **Apple Online Services Notice**: This repository does **not** provide or include any patches, workarounds, or configurations for Apple online account or DRM services (including **Apple ID, iCloud, and Apple Music**). It focuses strictly on local hardware drivers and open-source porting.
 
 ### Hardware Baseline (`OPD2513` / `OP6547L1`)
 

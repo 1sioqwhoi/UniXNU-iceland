@@ -1,5 +1,6 @@
 # 更新日志（OnePlus Pad 3 Pro / OPD2513 · 北京时间）
 
+- 2026-12-30 | v2026.12.30 | 同步 UFS3 多队列、VPU vpufix9、DPU 288 MiB、GPU/CPU 功耗温控、ALS 环境光、Wi-Fi/BT 与 Pogo 键盘更新；清理二进制图标与 PadUpdater，补充苹果在线服务暂不提供声明
 - 688da7c | 12-28 19:51 | 新增中文更新日志 CHANGELOG.zh-CN.md，更新器改为优先显示中文
 - 1def2ae | 12-28 19:40 | 同步更新 porting.toml：记录更新日志卡片与 HUD 毛玻璃界面改造
 - b4edba8 | 12-28 19:38 | 更新器界面升级为 860×640 毛玻璃 4 卡片布局，新增 GitHub 更新日志卡片
