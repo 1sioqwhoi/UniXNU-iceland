@@ -165,7 +165,8 @@ python3 tools/PadMonitor/build.py
 python3 tools/PadFpsHud/build.py
 python3 tools/PadSwitchAndroid/build.py
 
-# 音频均衡器插件（按需）
+# 音频均衡器插件（按需；需要同级 UniXNU-sheng 提供 ShengAudioAbi.h，可用 UNIXNU_PKG 覆盖）
+bash tools/PadAudio/build.sh --self-test
 bash tools/PadAudio/build.sh
 ```
 
@@ -249,9 +250,10 @@ Thanks to the following open-source projects, organizations, and contributors wh
    python3 tools/PadMonitor/build.py
    python3 tools/PadFpsHud/build.py
    python3 tools/PadSwitchAndroid/build.py
+   bash tools/PadAudio/build.sh --self-test
    bash tools/PadAudio/build.sh
    ```
-   Copy the resulting `.app` bundles to `/Applications/` on the tablet.
+   PadAudio needs sibling `UniXNU-sheng` for `ShengAudioAbi.h` (override with `UNIXNU_PKG`). Copy the resulting `.app` bundles to `/Applications/` on the tablet.
 
 ## License
 
