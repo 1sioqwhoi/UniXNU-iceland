@@ -101,7 +101,7 @@
 | `configs/iceland_macos_defconfig` | 面向 `macos-27.3-26C5035r` 的内核默认配置（含 `ICELAND_VM16K=1`） |
 | `dts/iceland.dts` | OPD2513 16 GB 内存分段、保留内存与外设设备树 |
 | `patches/xnu-12377/` | 板级 XNU 12377 补丁（`series` 激活 18 个） |
-| `scripts/` | 便携式 UniXNU 归档构建封装脚本（`build-iceland-*.py`） |
+| `scripts/` | 便携式 UniXNU 归档构建封装脚本（`build-iceland-*.py`）与只读主机预检 `iceland-preflight.py` |
 | `package/` | 板级内核驱动（`acm/`、`adreno840/`、`audio/`、`bluetooth/`、`camera/`、`common/`、`dp/`、`power/`、`touch/`、`usb/`、`video/`、`wifi/`）与 ABI 元数据 |
 | `tools/` | 平板端 macOS 配套工具纯源码（`PadMonitor`、`PadAudio`、`PadFpsHud`、`PadSwitchAndroid`） |
 | `proprietary-files.txt` | 需从本机原厂分区自行提取的闭源固件路径清单（永不入库） |
@@ -109,6 +109,15 @@
 | `unixnu.lock` | 锁定的上游参考源码提交哈希 |
 
 ### 安装与部署教程
+
+先在无平板或仅做只读核对时运行：
+
+```sh
+python3 scripts/iceland-preflight.py --self-test
+python3 scripts/iceland-preflight.py --dry-run
+```
+
+该脚本拒绝错误机型、拒绝切到 slot A，并拒绝 `fastboot erase boot_a` 等破坏性命令。
 
 #### 1. 准备设备与主机环境
 
@@ -217,6 +226,15 @@ Thanks to the following open-source projects, organizations, and contributors wh
   - `blacktop/ipsw` (@blacktop): IPSW extraction and AEA decryption tooling
 
 ### Installation & Deployment Guide
+
+Run the read-only host preflight first (no tablet required for the self-test):
+
+```sh
+python3 scripts/iceland-preflight.py --self-test
+python3 scripts/iceland-preflight.py --dry-run
+```
+
+The helper refuses the wrong model, refuses switching to slot A, and refuses destructive commands such as `fastboot erase boot_a`.
 
 1. **Prerequisites & Companion Checkouts**
    - Unlock the bootloader on your OnePlus Pad 3 Pro (`OPD2513`) and back up stock `boot_a`, `boot_b`, and `init_boot` first. Root / KernelSU on Android is recommended for PC-free dual-boot switching.
