@@ -21,6 +21,7 @@ findings = [
   "2026-12-27: Updated configs/iceland_macos_defconfig (CONFIG_XNU_ARM64_16K_PAGES=n, CONFIG_XNU_NATIVE_CS_HASH_CACHE=n, -DICELAND_VM16K=1) with iceland-vm16k.patch for ~15 GiB usable RAM alongside full 16 GB UEFI memory map; added pure-source companion tools under tools/.",
   "2026-12-28: Added .github/workflows/cloud-build.yml (workflow_dispatch on macos-26) to build and ad-hoc sign pure-source companion apps into a 7-day GitHub Actions artifact (opd2513-companion-apps) with ota-manifest.json and SHA-256 checksums, keeping the public repository free of proprietary firmware or boot images.",
   "2026-12-30: Released v0.31 (UFS3 16-slot MQ, VPU vpufix9, DPU 288 MiB, GPU/CPU power/thermal, Wi-Fi/BT sleep, BLE HID boost) and source-only cleanup.",
+  "2027-01-01: Fixed tools/PadAudio/build.sh so PKG resolves UniXNU-sheng/package (ShengAudioAbi.h) instead of this repository's package/, with UNIXNU_PKG override and --self-test path checks.",
 ]
 completion = ["All source pins resolve; every selected component has a record; status shows the intended overrides and patch order; repository stays strictly source-only."]
 limits = ["SoC feed currently points to local ../UniXNU-sm8850-common until published."]

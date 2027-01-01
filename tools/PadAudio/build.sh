@@ -5,9 +5,44 @@ SDK="${MACOS_SDK:-/opt/unixnu-linux/sdks/MacOSX26.1.sdk}"
 CLANG="/opt/unixnu-linux/llvm/bin/clang"
 LD64="/opt/unixnu-linux/CommandLineTools/usr/bin/ld"
 STUBS="${UNIXNU_AUDIO_STUBS:-${UNIXNU_OUT:-./build}/audio-hal-macos27/tbd-stubs}"
-PKG="${UNIXNU_PKG:-$(cd "$(dirname "$0")/../../package" && pwd)}"
 DIR="$(cd "$(dirname "$0")" && pwd)"
+DEVICE_ROOT="$(cd "$DIR/../.." && pwd)"
 WORK="${UNIXNU_OUT:-./build}/pad-audio-build"
+
+# ShengAudioPlugIn_eq.c includes ShengAudioAbi.h from UniXNU-sheng, not this repo.
+resolve_sheng_pkg() {
+  local candidate
+  if [[ -n "${UNIXNU_PKG:-}" ]]; then
+    candidate="$UNIXNU_PKG"
+    if [[ ! -f "$candidate/ShengAudioAbi.h" ]]; then
+      echo "FATAL: UNIXNU_PKG=$candidate is missing ShengAudioAbi.h" >&2
+      exit 1
+    fi
+    (cd "$candidate" && pwd)
+    return
+  fi
+  for candidate in \
+    "$DEVICE_ROOT/../UniXNU-sheng/package" \
+    "${UNIXNU_SHENG:+$UNIXNU_SHENG/package}"
+  do
+    if [[ -n "$candidate" && -f "$candidate/ShengAudioAbi.h" ]]; then
+      (cd "$candidate" && pwd)
+      return
+    fi
+  done
+  echo "FATAL: ShengAudioAbi.h not found. Place UniXNU-sheng beside this repo or set UNIXNU_PKG to UniXNU-sheng/package." >&2
+  exit 1
+}
+
+PKG="$(resolve_sheng_pkg)"
+
+if [[ "${1:-}" == "--self-test" ]]; then
+  [[ -f "$DIR/ShengAudioPlugIn_eq.c" && -f "$DIR/main.m" && -f "$DIR/PadAudioConfig.h" ]]
+  grep -q 'ShengAudioAbi.h' "$DIR/ShengAudioPlugIn_eq.c"
+  echo "PadAudio self-test OK: PKG=$PKG"
+  exit 0
+fi
+
 mkdir -p "$WORK"
 
 cp "$STUBS/stub_0_libSystem.B.S" "$WORK/sys.S"
