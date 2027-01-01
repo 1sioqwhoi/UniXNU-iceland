@@ -101,12 +101,18 @@
 | `configs/iceland_macos_defconfig` | 面向 `macos-27.3-26C5035r` 的内核默认配置（含 `ICELAND_VM16K=1`） |
 | `dts/iceland.dts` | OPD2513 16 GB 内存分段、保留内存与外设设备树 |
 | `patches/xnu-12377/` | 板级 XNU 12377 补丁（`series` 激活 18 个） |
-| `scripts/` | 便携式 UniXNU 归档构建封装脚本（`build-iceland-*.py`） |
+| `scripts/` | 便携式 UniXNU 归档构建封装脚本（`build-iceland-*.py`）与离线主机检查 `check-host.py` |
 | `package/` | 板级内核驱动（`acm/`、`adreno840/`、`audio/`、`bluetooth/`、`camera/`、`common/`、`dp/`、`power/`、`touch/`、`usb/`、`video/`、`wifi/`）与 ABI 元数据 |
 | `tools/` | 平板端 macOS 配套工具纯源码（`PadMonitor`、`PadAudio`、`PadFpsHud`、`PadSwitchAndroid`） |
 | `proprietary-files.txt` | 需从本机原厂分区自行提取的闭源固件路径清单（永不入库） |
 | `evidence/` | 纯文本实机验证日志 |
 | `unixnu.lock` | 锁定的上游参考源码提交哈希 |
+
+无平板时可先运行离线主机检查：
+
+```sh
+python3 scripts/check-host.py
+```
 
 ### 安装与部署教程
 
@@ -215,6 +221,12 @@ Thanks to the following open-source projects, organizations, and contributors wh
   - `Project-Silicium/Mu-Silicium` (@Robotix22, @N1kroks, @Daniel224455, @index986, @Statzar, @halal-beef, @Kernel357): Upstream UEFI firmware foundation for `uefi-iceland`
   - `apple-oss-distributions` (@AppleOSSDistributions): Upstream open-source Darwin components (`xnu`, `IOHIDFamily`, `IOStorageFamily`, `IONetworkingFamily`)
   - `blacktop/ipsw` (@blacktop): IPSW extraction and AEA decryption tooling
+
+Without a tablet, run the offline host check first:
+
+```sh
+python3 scripts/check-host.py
+```
 
 ### Installation & Deployment Guide
 
