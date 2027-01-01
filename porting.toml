@@ -10,7 +10,7 @@ summary = "OnePlus Pad 3 Pro (OPD2513 / OP6547L1, SM8850P, 16 GB RAM, 3392x2400,
 id = "configuration"
 status = "implemented"
 components = ["ArmDTPlatform", "ArmCpu", "SoftwareAES", "XnuPrelink", "DarwinBoot", "GopFramebuffer", "AppleKeyStoreState", "RamBlock", "VerifiedRoot", "ArmSmmu4K"]
-paths = ["board.toml", "feeds.toml", "configs/**", "tools/**", ".gitignore", ".github/**"]
+paths = ["board.toml", "feeds.toml", "configs/**", "scripts/check-host.py", "tools/**", ".gitignore", ".github/**"]
 inputs = ["Live OPD2513 (OP6547L1, ColorOS OPD2513_16.0.10.500(CN01), Android 16, active slot _b) hardware baseline and live.dts."]
 configuration = ["Format 2 board.toml targeting upstream macos-27.3-26C5035r (Mac17,11 / chip_id 6050, Snapdragon 8 Elite Gen 5 brand string), local sm8850 SoC feed, portable archive wrapper scripts in scripts/, iceland_macos_defconfig with bound APFS Data volume UUID 0D5A03BA-A045-4978-B6C0-F38FEBD8EC96, and UniXNU porting-record CI workflow."]
 procedure = ["./unixnu defconfig iceland_macos_defconfig -D ../UniXNU-iceland && ./unixnu fetch && ./unixnu status --json && ./unixnu tree"]
@@ -21,6 +21,7 @@ findings = [
   "2026-12-27: Updated configs/iceland_macos_defconfig (CONFIG_XNU_ARM64_16K_PAGES=n, CONFIG_XNU_NATIVE_CS_HASH_CACHE=n, -DICELAND_VM16K=1) with iceland-vm16k.patch for ~15 GiB usable RAM alongside full 16 GB UEFI memory map; added pure-source companion tools under tools/.",
   "2026-12-28: Added .github/workflows/cloud-build.yml (workflow_dispatch on macos-26) to build and ad-hoc sign pure-source companion apps into a 7-day GitHub Actions artifact (opd2513-companion-apps) with ota-manifest.json and SHA-256 checksums, keeping the public repository free of proprietary firmware or boot images.",
   "2026-12-30: Released v0.31 (UFS3 16-slot MQ, VPU vpufix9, DPU 288 MiB, GPU/CPU power/thermal, Wi-Fi/BT sleep, BLE HID boost) and source-only cleanup.",
+  "2027-01-01: Added scripts/check-host.py and .github/workflows/host-check.yml to verify the XNU series files, zero-binary Git tracking, Python helper syntax, board identity, and pogo host tests without a tablet.",
 ]
 completion = ["All source pins resolve; every selected component has a record; status shows the intended overrides and patch order; repository stays strictly source-only."]
 limits = ["SoC feed currently points to local ../UniXNU-sm8850-common until published."]
