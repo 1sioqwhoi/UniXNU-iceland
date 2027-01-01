@@ -76,7 +76,7 @@
 
 ### 子系统支持状态
 
-详细硬件参数与实机验证记录见 [porting.toml](porting.toml)（由 CI 自动校验）。
+详细硬件参数与实机验证记录见 [porting.toml](porting.toml)（由 CI 自动校验）。与同厂商更成熟项目的差距、可离线推进项与实机阻塞项见 [docs/ALIGNMENT-with-onepluspad-2pro.md](docs/ALIGNMENT-with-onepluspad-2pro.md)。
 
 | 子系统 | 状态 | 核心进展 |
 | --- | --- | --- |
@@ -106,6 +106,7 @@
 | `tools/` | 平板端 macOS 配套工具纯源码（`PadMonitor`、`PadAudio`、`PadFpsHud`、`PadSwitchAndroid`） |
 | `proprietary-files.txt` | 需从本机原厂分区自行提取的闭源固件路径清单（永不入库） |
 | `evidence/` | 纯文本实机验证日志 |
+| `docs/` | 差距分析等补充文档（如与 onepluspad-2pro-macos 的对齐说明） |
 | `unixnu.lock` | 锁定的上游参考源码提交哈希 |
 
 ### 安装与部署教程
@@ -215,6 +216,10 @@ Thanks to the following open-source projects, organizations, and contributors wh
   - `Project-Silicium/Mu-Silicium` (@Robotix22, @N1kroks, @Daniel224455, @index986, @Statzar, @halal-beef, @Kernel357): Upstream UEFI firmware foundation for `uefi-iceland`
   - `apple-oss-distributions` (@AppleOSSDistributions): Upstream open-source Darwin components (`xnu`, `IOHIDFamily`, `IOStorageFamily`, `IONetworkingFamily`)
   - `blacktop/ipsw` (@blacktop): IPSW extraction and AEA decryption tooling
+
+### Alignment with onepluspad-2pro-macos
+
+A bilingual gap analysis against [yzddmr6/onepluspad-2pro-macos](https://github.com/yzddmr6/onepluspad-2pro-macos) is in [docs/ALIGNMENT-with-onepluspad-2pro.md](docs/ALIGNMENT-with-onepluspad-2pro.md): what that project has, which gaps are off-device, and which need real OPD2513 hardware.
 
 ### Installation & Deployment Guide
 
