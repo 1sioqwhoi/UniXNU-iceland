@@ -116,8 +116,8 @@ def build_touch_objects(
             target_h = dst / h.name
             if not target_h.exists():
                 shutil.copyfile(h, target_h)
-    macos_sdk_env = os.environ.get('ICELAND_MACOS_SDK')
-    macos_sdk = Path(macos_sdk_env) if macos_sdk_env else (Path.home() / 'droidvm-build/macos/toolchains/sdks/MacOSX26.1.sdk')
+    macos_sdk_env = os.environ.get('ICELAND_MACOS_SDK') or os.environ.get('MACOS_SDK')
+    macos_sdk = Path(macos_sdk_env) if macos_sdk_env else Path('/opt/unixnu-linux/sdks/MacOSX26.1.sdk')
     macos_sdk_kernel_hdr = macos_sdk / 'System/Library/Frameworks/Kernel.framework/Versions/A/Headers'
     gfx_hdr = macos_sdk_kernel_hdr / 'IOKit/graphics/IOGraphicsTypes.h'
     if gfx_hdr.is_file():
