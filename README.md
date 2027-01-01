@@ -108,6 +108,8 @@
 | `evidence/` | 纯文本实机验证日志 |
 | `unixnu.lock` | 锁定的上游参考源码提交哈希 |
 
+完整步骤、FAQ 与 AI 助手契约见 [docs/INSTALL.md](docs/INSTALL.md)、[docs/FAQ.md](docs/FAQ.md)、[docs/AGENT-INSTALL.md](docs/AGENT-INSTALL.md)。
+
 ### 安装与部署教程
 
 #### 1. 准备设备与主机环境
@@ -215,6 +217,8 @@ Thanks to the following open-source projects, organizations, and contributors wh
   - `Project-Silicium/Mu-Silicium` (@Robotix22, @N1kroks, @Daniel224455, @index986, @Statzar, @halal-beef, @Kernel357): Upstream UEFI firmware foundation for `uefi-iceland`
   - `apple-oss-distributions` (@AppleOSSDistributions): Upstream open-source Darwin components (`xnu`, `IOHIDFamily`, `IOStorageFamily`, `IONetworkingFamily`)
   - `blacktop/ipsw` (@blacktop): IPSW extraction and AEA decryption tooling
+
+Full steps, FAQ, and the AI-assistant contract are in [docs/INSTALL.md](docs/INSTALL.md), [docs/FAQ.md](docs/FAQ.md), and [docs/AGENT-INSTALL.md](docs/AGENT-INSTALL.md).
 
 ### Installation & Deployment Guide
 
