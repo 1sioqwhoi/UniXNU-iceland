@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import argparse
 import py_compile
+import shutil
 import subprocess
 import sys
 from pathlib import Path
@@ -90,7 +91,7 @@ def run_optional_self_tests(skip_pogo: bool) -> None:
     compilers = ['clang++', 'g++']
     compiled = False
     for compiler in compilers:
-        if subprocess.run(['which', compiler], stdout=subprocess.DEVNULL).returncode:
+        if not shutil.which(compiler):
             continue
         cmd = [compiler, '-std=c++17', '-O1', '-Wall', '-Wextra', '-Werror', str(protocol), '-o', str(out)]
         result = subprocess.run(cmd, cwd=ROOT)

@@ -13,9 +13,9 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - name: Install host compilers
+      - name: Show host compilers
         run: |
-          sudo apt-get update
-          sudo apt-get install -y --no-install-recommends clang++ g++ libclang-rt-dev
+          clang++ --version
+          g++ --version
       - name: Run offline host checks
         run: python3 scripts/check-host.py
